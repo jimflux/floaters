@@ -1,0 +1,222 @@
+.resources {
+  max-width: 1120px;
+  margin: auto;
+  padding: 24px clamp(16px, 4vw, 48px) 60px;
+  color: #1c2928;
+  font-family: Inter, system-ui, sans-serif;
+}
+.resources header {
+  display: flex;
+  gap: 12px;
+  font-size: 14px;
+  align-items: center;
+  border-bottom: 1px solid #d7dedb;
+  padding-bottom: 16px;
+}
+.resources header a,
+.resources summary {
+  color: #246054;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.resources h1 {
+  font-size: clamp(32px, 5vw, 54px);
+  letter-spacing: -0.05em;
+  font-weight: 600;
+  margin: 28px 0;
+}
+.rp-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 26px;
+  align-items: start;
+}
+.resources section {
+  border: 1px solid #d7dedb;
+  border-radius: 10px;
+  padding: 22px;
+  margin-bottom: 16px;
+}
+.resources h2 {
+  font-size: 20px;
+  letter-spacing: -0.025em;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.resources label {
+  font-size: 13px;
+  font-weight: 600;
+  display: block;
+  margin-bottom: 10px;
+}
+.resources input,
+.resources select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #adbab5;
+  padding: 8px;
+  border-radius: 5px;
+  background: white;
+  font-weight: 400;
+  margin-top: 4px;
+}
+.rp-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 12px;
+}
+.resources p,
+.resources small {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #52645d;
+  margin: 8px 0 14px;
+}
+.rp-verdict {
+  padding: 20px;
+  background: #fff2da;
+  border-radius: 6px;
+  margin: 20px 0;
+}
+.rp-verdict.fits {
+  background: #e4f3e9;
+}
+.rp-verdict strong {
+  display: block;
+  font-size: 23px;
+}
+.resources table {
+  width: 100%;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.resources th,
+.resources td {
+  text-align: right;
+  padding: 8px 0;
+  border-bottom: 1px solid #dde4e0;
+}
+.resources th:first-child,
+.resources td:first-child {
+  text-align: left;
+}
+.resources button {
+  font-size: 13px;
+  text-decoration: underline;
+}
+.resources .rp-add {
+  background: #20594a;
+  color: white;
+  padding: 8px 13px;
+  border-radius: 5px;
+  text-decoration: none;
+}
+.rp-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid #dde4e0;
+  margin-top: 12px;
+  padding-top: 10px;
+}
+.rp-item small {
+  display: block;
+  margin: 0;
+}
+@media (max-width: 740px) {
+  .rp-grid {
+    display: block;
+  }
+  .resources section {
+    padding: 16px;
+  }
+}
+.rp-weekdays {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin: 6px 0;
+}
+.resources legend {
+  font-size: 13px;
+  font-weight: 600;
+}
+.rp-weekdays button {
+  border: 1px solid #9aa9a3;
+  border-radius: 4px;
+  padding: 5px;
+  text-decoration: none;
+}
+.rp-weekdays button[aria-pressed="true"] {
+  background: #20594a;
+  color: white;
+}
+.rp-calendar-head,
+.rp-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.rp-calendar-head h2 {
+  margin: 0 auto 0 0;
+}
+.rp-calendar-head label {
+  margin: 0;
+}
+.rp-month,
+.rp-year {
+  display: grid;
+  gap: 4px;
+}
+.rp-month {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.rp-year {
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+}
+.resources .rp-calendar .rp-month button,
+.resources .rp-calendar .rp-year button {
+  border: 1px solid #d7dedb;
+  border-radius: 5px;
+  padding: 8px;
+  text-align: left;
+  text-decoration: none;
+  min-height: 54px;
+  overflow-wrap: anywhere;
+}
+.rp-month button[aria-pressed="true"] {
+  background: #e4f3e9;
+  outline: 2px solid #20594a;
+}
+.rp-calendar button:disabled {
+  opacity: 0.45;
+}
+.rp-calendar button span,
+.rp-calendar button small {
+  display: block;
+  font-size: 12px;
+}
+.rp-month > b {
+  text-align: center;
+  font-size: 12px;
+}
+.rp-actions {
+  margin-top: 14px;
+}
+.rp-connection h3 {
+  font-weight: 600;
+}
+.rp-connection a {
+  text-decoration: underline;
+}
+@media (max-width: 520px) {
+  .resources .rp-calendar .rp-month button {
+    padding: 3px;
+  }
+  .rp-month button span {
+    font-size: 10px;
+  }
+}
