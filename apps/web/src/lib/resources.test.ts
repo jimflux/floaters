@@ -48,3 +48,52 @@ test("refuses incomplete daily coverage", () => {
     }),
   ).toThrow();
 });
+
+test("named weekly work replaces the BurnBar pace and dated work consumes the weekly allocation", () => {
+  const key = "2027-01/2027-01-04";
+  const snapshot = {
+    ...{
+      format: "burnbar-capacity-v1",
+      asOf: "2027-01-04",
+      capacity: 6,
+      unpaced: 0,
+    },
+    days: ["04", "05", "06", "07", "08"].map((d) => ({
+      date: "2027-01-" + d,
+      working: true,
+      booked: 3,
+      targets: { p: 3 },
+    })),
+    clients: [
+      {
+        id: "p",
+        name: "Propellernet",
+        monthly: true,
+        logged: 3,
+        commitment: 18,
+      },
+    ],
+  };
+  const p: Plan = {
+    daily: 6,
+    bookings: [],
+    snapshot,
+    allocations: {
+      ["burn:p|" + key]: { hours: 15, pins: { "2027-01-04": 6 } },
+    },
+  };
+  const result = forecast(p, "2027-01-04", "2027-01-08", 0);
+  expect(result.rows[0].weeks[key].unplaced).toBe(9);
+  expect(result.days.map((d) => d.booked)).toEqual([6, 2.25, 2.25, 2.25, 2.25]);
+  p.bookings = [
+    {
+      id: "off",
+      kind: "leave",
+      start: "2027-01-04",
+      end: "2027-01-04",
+      hours: 0,
+      name: "Holiday",
+    },
+  ];
+  expect(forecast(p, "2027-01-04", "2027-01-08", 0).days[0].excess).toBe(6);
+});

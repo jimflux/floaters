@@ -105,6 +105,7 @@ export default function Resources() {
       </header>
       <h1>Resource planner</h1>
       <PlanningCalendar
+        setPlan={setPlan}
         plan={plan}
         today={today}
         onLeave={(from, to, label) => {
@@ -317,7 +318,9 @@ export default function Resources() {
                   name,
                   start: a,
                   end: b,
-                  hours: Number(data.get("hours")),
+                  hours:
+                    Number(data.get("hours")) *
+                    (data.get("work-unit") === "days" ? plan.daily : 1),
                   kind,
                 };
                 setPlan((p) => ({ ...p, bookings: [...p.bookings, item] }));
@@ -356,16 +359,25 @@ export default function Resources() {
                 </label>
               </div>
               {kind === "work" && (
-                <label>
-                  Total hours
-                  <input
-                    name="hours"
-                    type="number"
-                    min=".1"
-                    step="any"
-                    required
-                  />
-                </label>
+                <>
+                  <label>
+                    Work estimate
+                    <input
+                      name="hours"
+                      type="number"
+                      min=".1"
+                      step="any"
+                      required
+                    />
+                  </label>
+                  <label>
+                    Estimate unit
+                    <select name="work-unit">
+                      <option value="hours">Hours</option>
+                      <option value="days">Days ({plan.daily}h)</option>
+                    </select>
+                  </label>
+                </>
               )}
               <button className="rp-add">Add to forecast</button>
             </form>

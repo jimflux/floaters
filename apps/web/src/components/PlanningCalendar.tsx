@@ -1,4 +1,5 @@
-import { useState } from "react";
+import ClientWorkGrid from "./ClientWorkGrid";
+import { useState, type Dispatch, type SetStateAction } from "react";
 import { forecast, nextDay, type Plan } from "@/lib/resources";
 const fmt = (n: number) =>
   n.toLocaleString("en-GB", { maximumFractionDigits: 1 });
@@ -8,8 +9,10 @@ export default function PlanningCalendar({
   plan,
   today,
   onLeave,
+  setPlan,
 }: {
   plan: Plan;
+  setPlan: Dispatch<SetStateAction<Plan>>;
   today: string;
   onLeave: (from: string, to: string, label: string) => void;
 }) {
@@ -31,7 +34,8 @@ export default function PlanningCalendar({
       : year + "-12-31";
   const from = start < today ? today : start;
   const to = end > horizon ? horizon : end;
-  const { days, unscheduled } = forecast(plan, from, to, 0);
+  const model = forecast(plan, from, to, 0);
+  const { days, unscheduled } = model;
   const timeOff = [
     ...(plan.snapshot?.timeOff || []).map((t) => ({
       ...t,
@@ -139,6 +143,7 @@ export default function PlanningCalendar({
         </div>
       ) : (
         <>
+          <ClientWorkGrid model={model} setPlan={setPlan} />
           <div className="rp-month">
             {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
               <b key={d}>{d}</b>
