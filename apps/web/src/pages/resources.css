@@ -221,3 +221,54 @@
   }
 }
 .rp-work {margin:22px 0;border-block:1px solid #d8e2dc;padding:18px 0}.rp-grid-scroll{max-width:100%;overflow-x:auto}.resources .rp-work th,.resources .rp-work td{padding:6px;white-space:nowrap}.rp-work th:first-child{text-align:left}.rp-work input{width:5.2em;text-align:right}.rp-work select{width:auto}.rp-work td strong{display:block;color:#913b20;font-size:12px}.rp-work h3{margin-top:1em;font-weight:600}
+
+@media (max-width: 680px) {
+  .resources .boardhead {align-items: center; flex-wrap: wrap; padding-block: 12px;}
+  .resources .boardhead h1 {font-size: clamp(30px, 8vw, 42px);}
+  .resources .board button, .resources .board input, .resources .board select,
+  .resources .rp-actions button, .resources .rp-weekdays button, .resources summary {
+    min-height: 44px;
+  }
+  .resources input:not([type=checkbox]), .resources select {font-size: 16px; max-width: 100%;}
+  .resources .clientmonth > header {flex-wrap: wrap;gap: 8px;}
+  .resources .clientcards {grid-template-columns: repeat(auto-fit,minmax(min(100%,230px),1fr));}
+  .resources .clientcard {
+    display: grid; grid-template-columns: minmax(70px,0.9fr) minmax(0,1.2fr);
+    align-items: center; gap: 3px 12px; padding: 8px 12px;
+  }
+  .resources .clientcard > :first-child {grid-row: 1 / span 2; max-width: 100%;}
+  .resources .clientcard > strong {margin: 0;font-size: 22px;}
+  .resources .clientcard > meter, .resources .clientcard > meter + span {grid-column: 1/-1;}
+  .resources .toolbar {display: grid; gap: 6px;}
+  .resources .toolbar .scales {display: grid; grid-template-columns: repeat(3,minmax(0,1fr));}
+  .resources .scales button {padding: 4px;}
+  .resources .paging {width: 100%;justify-content: space-between; margin: 0;}
+  .resources .paging button, .resources .blockeditor header button {min-width: 44px;}
+  .resources .sheet {overflow-x: auto; overscroll-behavior-x: contain;}
+  .resources .sheet .line {
+    width: max(100%, calc(122px + var(--timeline-columns) * 50px)); min-width: 0;
+    grid-template-columns: 104px repeat(var(--timeline-columns), minmax(48px,1fr)) !important;
+  }
+  .resources .sheet .slot {min-width: 44px; height: 44px;}
+  .resources .sheet .axis > b, .resources .sheet .balance > b, .resources .sheet .clientname {
+    position: sticky; left: 0; z-index: 1; align-self: stretch;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 4px; background: #fff; overflow-wrap: anywhere;
+  }
+  .resources .sheet .axis > b,.resources .sheet .balance > b {background: #edf0e8;}
+  .resources .sheet .clientname > img {width: auto; align-self: flex-start;max-width:100%;}
+  .resources .composer, .resources .blockeditor {scroll-margin-top: 8px;}
+  .resources .composer header,.resources .verdict {flex-wrap: wrap;}
+  .resources .composer header > div {min-width:0;overflow-wrap:anywhere;}
+  .resources .composer .fields {grid-template-columns: repeat(auto-fit,minmax(min(100%,145px),1fr));}
+  .resources .verdict > button {width: 100%;}
+  .resources .blockeditor {margin:auto; padding: 16px; max-width: calc(100% - 16px);max-height: calc(100dvh - 24px);}
+  .resources .blockeditor footer {flex-wrap:wrap;}
+  .resources .summary {gap:4px 12px;}
+  .resources .mobile-preview {display:block; margin:8px 0; min-height:44px;}
+  .resources details,.resources .rp-grid > *, .resources .rp-fields > * {min-width:0;}
+  .resources .rp-work th:first-child {position:sticky;left:0;background:white;max-width:125px;white-space:normal;}
+  .resources .rp-fields {grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr));}
+  .resources summary {align-content:center;}
+}
+@media (min-width:681px){ .resources .mobile-preview {display:none;} }

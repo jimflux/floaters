@@ -21,7 +21,7 @@ import { FirePlanner } from '@/components/FirePlanner';
 import { RetirementFunding } from '@/components/RetirementFunding';
 import { retirementMoney as money, RETIREMENT_ASSET_LABEL as ASSET_LABEL } from '@/lib/retirement-format';
 
-const INPUT = 'w-full min-w-0 rounded-md border border-border bg-background px-2.5 py-1.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-iris';
+const INPUT = 'w-full min-w-0 rounded-md border border-border bg-background px-2.5 py-1.5 min-h-11 text-base sm:min-h-0 sm:text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-iris';
 const CARD = 'min-w-0 rounded-xl bg-card p-3 shadow-sm shadow-aubergine/5 sm:p-4';
 const CASE_LABEL: Record<RetirementCase, string> = { cautious: 'Cautious', base: 'Base', optimistic: 'Optimistic' };
 const CASE_COLOR: Record<RetirementCase, string> = { cautious: 'hsl(var(--coral))', base: 'hsl(var(--iris-deep))', optimistic: 'hsl(var(--aubergine))' };
@@ -224,7 +224,7 @@ export default function RetirementPage({ active = true, navigation }: { active?:
     setTimeout(() => URL.revokeObjectURL(url), 0);
   };
 
-  return <main className="mx-auto min-h-screen w-full max-w-[1440px] bg-background pb-28 text-foreground">
+  return <main className="mx-auto min-h-screen w-full max-w-[1440px] bg-background pb-[calc(9rem+env(safe-area-inset-bottom))] sm:pb-28 text-foreground">
     <header className="flex flex-col justify-between gap-3 bg-aubergine px-3 py-3 text-cloud sm:px-4 lg:flex-row lg:items-center">
       <div><div className="flex flex-wrap items-center gap-3"><h1 className="font-display text-2xl font-extrabold tracking-tight text-cloud">Retirement planner</h1>{navigation}</div><p className="mt-1 text-sm text-cloud/75">Your retirement outlook · Update your JPM balances whenever you like</p></div>
       <div className="flex flex-wrap gap-2">
@@ -446,7 +446,7 @@ export default function RetirementPage({ active = true, navigation }: { active?:
         </div></details>
       </fieldset>}
     </div>
-    {ready && active && <section aria-label="Plan saving" className="fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 border-t border-border bg-card px-3 py-3 shadow-lg sm:px-4">
+    {ready && active && <section aria-label="Plan saving" className="fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 border-t border-border bg-card px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg sm:px-4">
       <div className="min-w-0 text-sm">
         <p role="status" className="font-semibold">{saving ? 'Saving and checking your changes…' : saveError ? 'Save failed. Your changes are still here.' : dirty ? 'Changes waiting to be saved' : saveSuccess ? 'All changes saved to database' : 'Plan loaded from database'}</p>
         <p className="text-xs text-muted-foreground">{!valid ? errors[0] ?? 'Fix the highlighted inputs to save.' : dirty ? 'Save applies to your whole retirement plan.' : savedAt ? `Last saved ${new Date(savedAt).toLocaleString('en-GB')}` : 'No unsaved changes.'}</p>

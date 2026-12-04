@@ -29,6 +29,13 @@ export interface Booking {
   end: string;
   hours: number;
   kind: "work" | "leave";
+  fixed?: boolean;
+  googleEventIds?: string[];
+  client?: string;
+  job?: string;
+  schedule?: Record<string, number>;
+  overlap?: number;
+  parallelHours?: Record<string, number>;
 }
 export interface Plan {
   allocations?: Record<string, { hours: number; pins: Record<string, number> }>;
@@ -81,11 +88,20 @@ export function forecast(
   overlap: number,
 ) {
   const imported = new Map(plan.snapshot?.days.map((d) => [d.date, d]));
+  const editedRows = new Set(
+    Object.keys(plan.allocations ?? {})
+      .filter((key) => {
+        const month = key.split("|")[1]?.slice(0, 7);
+        return month >= from.slice(0, 7) && month <= to.slice(0, 7);
+      })
+      .map((key) => key.split("|")[0]),
+  );
   const work = plan.bookings.filter(
     (b) =>
       b.kind === "work" &&
-      b.start.slice(0, 7) <= to.slice(0, 7) &&
-      b.end.slice(0, 7) >= from.slice(0, 7),
+      ((b.start.slice(0, 7) <= to.slice(0, 7) &&
+        b.end.slice(0, 7) >= from.slice(0, 7)) ||
+        editedRows.has("local:" + b.id)),
   );
   const leave = plan.bookings.filter((b) => b.kind === "leave");
   function available(date: string) {
@@ -102,6 +118,7 @@ export function forecast(
     baseline: Map<string, number>;
     logged: number;
     commitment?: number;
+    fixed?: boolean;
   };
   const clients: Client[] = (plan.snapshot?.clients ?? []).map((c) => ({
     id: "burn:" + c.id,
@@ -120,19 +137,55 @@ export function forecast(
       plan.snapshot.days.map((d) => [d.date, d.targets?.[c.id] || 0]),
     ),
   }));
+  // Firm dates place part of the client's flexible BurnBar forecast. Prefer
+  // consuming the same day, then other unedited days in the same month.
+  for (const client of clients) {
+    const reserved = new Map<string, number>();
+    for (const booking of work) {
+      if (
+        !booking.fixed ||
+        booking.client?.toLowerCase() !== client.name.toLowerCase()
+      )
+        continue;
+      for (const [date, hours] of Object.entries(booking.schedule || {}))
+        reserved.set(date, (reserved.get(date) || 0) + hours);
+    }
+    const open = (date: string) =>
+      !plan.allocations?.[client.id + "|" + weekKey(date)];
+    const remainder = new Map<string, number>();
+    for (const [date, hours] of reserved) {
+      const month = date.slice(0, 7);
+      const base = client.baseline.get(date) || 0;
+      const used = open(date) ? Math.min(base, hours) : 0;
+      client.baseline.set(date, base - used);
+      remainder.set(month, (remainder.get(month) || 0) + hours - used);
+    }
+    for (const [date, hours] of client.baseline) {
+      const month = date.slice(0, 7);
+      const used = Math.min(hours, remainder.get(month) || 0);
+      if (used > 0 && open(date)) {
+        client.baseline.set(date, hours - used);
+        remainder.set(month, remainder.get(month) - used);
+      }
+    }
+  }
   const daily = new Map<string, number>();
   let unscheduled = 0;
   for (const b of work) {
     const dates: string[] = [];
     for (let d = b.start; d <= b.end; d = nextDay(d))
       if (available(d)) dates.push(d);
-    if (!dates.length && b.start <= to && b.end >= from) unscheduled += b.hours;
+    if (!b.schedule && !dates.length && b.start <= to && b.end >= from)
+      unscheduled += b.hours;
     clients.push({
       id: "local:" + b.id,
       name: b.name,
+      fixed: b.fixed,
       unit: plan.daily || 1,
       logged: 0,
-      baseline: new Map(dates.map((d) => [d, b.hours / dates.length])),
+      baseline: b.schedule
+        ? new Map(Object.entries(b.schedule))
+        : new Map(dates.map((d) => [d, b.hours / dates.length])),
     });
   }
   const rows = clients.map((client) => {
@@ -215,13 +268,30 @@ export function forecast(
     );
     const booked =
       (daily.get(d) || 0) + Math.max(0, (importedDay?.booked || 0) - named);
+    // Only simultaneous work backed by another booked hour saves clock time.
+    const simultaneous = work.reduce(
+      (n, b) =>
+        n +
+        Math.min(
+          b.parallelHours?.[d] ?? (b.start === d ? b.overlap || 0 : 0),
+          rows.find((r) => r.id === "local:" + b.id)?.dailyHours[d] || 0,
+        ),
+      0,
+    );
+    const credit = Math.min(
+      simultaneous,
+      Math.max(0, booked - simultaneous),
+      capacity,
+    );
+    const clockHours = booked - credit;
     days.push({
       date: d,
       capacity,
-      booked,
-      free: Math.max(0, capacity - booked),
+      booked: clockHours,
+      simultaneous,
+      free: Math.max(0, capacity - clockHours),
       parallel: Math.min(capacity, booked, overlap),
-      excess: Math.max(0, booked - capacity),
+      excess: Math.max(0, clockHours - capacity),
     });
   }
   return { days, unscheduled, rows };

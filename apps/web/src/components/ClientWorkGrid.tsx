@@ -16,15 +16,18 @@ function Quantity({
   label,
   onChange,
   min = 0,
+  disabled=false,
 }: {
   hours: number;
   scale: number;
   label: string;
   onChange: (h: number) => void;
   min?: number;
+  disabled?: boolean;
 }) {
   return (
     <input
+      disabled={disabled}
       aria-label={label}
       key={hours + "-" + scale}
       type="number"
@@ -170,7 +173,7 @@ export default function ClientWorkGrid({
                       </td>
                       {weeks.map((k) => (
                         <td key={k}>
-                          <Quantity
+                          <Quantity disabled={row.fixed}
                             label={
                               row.name +
                               " week of " +
@@ -251,7 +254,7 @@ export default function ClientWorkGrid({
                             <td key={d.date}>
                               {d.capacity > 0 || w.pins[d.date] ? (
                                 <>
-                                  <Quantity
+                                  <Quantity disabled={row.fixed}
                                     label={row.name + " on " + d.date}
                                     hours={w.pins[d.date] || 0}
                                     scale={scale}

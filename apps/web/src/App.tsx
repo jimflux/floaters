@@ -13,7 +13,7 @@ const queryClient = new QueryClient({
 
 function currentView() {
   if (window.location.hash === '#retirement') return 'retirement';
-  if (window.location.hash === '#resources' || (!window.location.hash && window.location.pathname === '/resources')) return 'resources';
+  if (window.location.hash.startsWith('#resource-bookings=') || window.location.hash === '#resources' || (!window.location.hash && window.location.pathname === '/resources')) return 'resources';
   return 'cashflow';
 }
 
@@ -39,7 +39,7 @@ const App = () => {
         <div role="tablist" aria-label="Planning views" className="inline-flex gap-1 rounded-lg bg-white/10 p-1">
           {['cashflow', 'resources', 'retirement'].map(view => (
             <button key={view} id={`${view}-tab`} role="tab" type="button" aria-selected={tab === view} aria-controls={`${view}-panel`}
-              className={`rounded-md px-2.5 py-1.5 text-xs sm:text-sm font-semibold transition-colors ${tab === view ? 'bg-background text-aubergine' : 'text-cloud hover:bg-cloud/10'}`}
+              className={`min-h-11 sm:min-h-0 rounded-md px-2.5 py-1.5 text-xs sm:text-sm font-semibold transition-colors ${tab === view ? 'bg-background text-aubergine' : 'text-cloud hover:bg-cloud/10'}`}
               onClick={() => selectTab(view)}>{view === 'cashflow' ? 'Cashflow' : view === 'resources' ? 'Resources' : 'Retirement'}</button>
           ))}
         </div>

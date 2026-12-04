@@ -3,6 +3,8 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { ApiGet, ApiWrite } from './client';
 import { ok, fail } from './result';
+import { registerResourceTools } from './resources';
+export {resourcePlan,revision} from './resources';
 import { registerWriteTools } from './write-tools';
 export { createApiClient, type ApiGet, type ApiWrite } from './client';
 export { ok, fail, type ToolResult } from './result';
@@ -17,6 +19,7 @@ export const TOOL_NAMES = [
   "get_time_tracking",
   "list_time_entries",
   "get_forecast_settings",
+  "get_resource_plan","get_burnbar_capacity","get_retirement_plan","get_ikea_calendar_blocks",
 ] as const;
 
 export function registerFloatersTools(server: McpServer, apiGet: ApiGet, apiWrite?: ApiWrite): void {
@@ -235,6 +238,7 @@ export function registerFloatersTools(server: McpServer, apiGet: ApiGet, apiWrit
       return ok({ projections, overrides, hiddenAccounts, costSettings });
     } catch (error) { return fail(error); }
   });
+  registerResourceTools(server, apiGet, apiWrite);
   if (apiWrite) registerWriteTools(server, apiGet, apiWrite);
 
 }

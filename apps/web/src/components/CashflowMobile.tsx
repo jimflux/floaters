@@ -22,7 +22,7 @@ import FluxMark from '@/components/FluxMark';
 const SECONDARY_STROKE_COMMITTED = 'hsl(var(--iris))';
 
 // Icon pill for the aubergine header.
-const HEADER_ICON_BUTTON = 'h-10 w-10 p-0 border-2 border-cloud/30 bg-transparent text-cloud hover:border-cloud hover:bg-transparent hover:text-cloud';
+const HEADER_ICON_BUTTON = 'h-11 w-11 p-0 border-2 border-cloud/30 bg-transparent text-cloud hover:border-cloud hover:bg-transparent hover:text-cloud';
 const SECONDARY_STROKE_PROJECTED = 'hsl(var(--muted-foreground))';
 
 function formatGBP(n: number): string {
@@ -145,13 +145,13 @@ export default function CashflowMobile({ data, overrideAmounts = new Map(), time
               </span>
             )}
           </Button>
-          <Button size="sm" className="h-10 w-10 p-0" onClick={() => syncMutation.mutate()} disabled={syncMutation.isPending} title="Sync" aria-label="Sync">
+          <Button size="sm" className="h-11 w-11 p-0" onClick={() => syncMutation.mutate()} disabled={syncMutation.isPending} title="Sync" aria-label="Sync">
             <RefreshCw className={`h-4 w-4 ${syncMutation.isPending ? 'animate-spin' : ''}`} />
           </Button>
           <Button variant="outline" size="sm" className={HEADER_ICON_BUTTON} onClick={() => setSettingsOpen(true)} title="Settings" aria-label="Settings">
             <Settings className="h-4 w-4" />
           </Button>
-          <Button asChild variant="ghost" size="sm" className="h-10 w-10 p-0 text-muted-on-aubergine hover:bg-white/10 hover:text-cloud" title="Sign out">
+          <Button asChild variant="ghost" size="sm" className="h-11 w-11 p-0 text-muted-on-aubergine hover:bg-white/10 hover:text-cloud" title="Sign out">
             <a href={LOGOUT_PATH} onClick={clearCachedData} aria-label="Sign out">
               <LogOut className="h-4 w-4" />
             </a>
@@ -161,12 +161,12 @@ export default function CashflowMobile({ data, overrideAmounts = new Map(), time
 
       {/* Stat block */}
       <div className="mx-3 mt-3 rounded-card bg-card px-5 pt-5 pb-4">
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-xs font-semibold text-muted-foreground mb-1">Today's balance</p>
             <p className={`font-display text-[34px] font-extrabold leading-none tracking-[-0.04em] tabular-nums ${currentBalance < 0 ? 'money-neg rounded-md px-1 -mx-1' : ''}`}>{formatGBP(currentBalance)}</p>
           </div>
-          <div className="flex flex-col gap-2 items-end">{rowControls}<ForecastViewToggle view={view} onChange={setView} /></div>
+          <div className="flex flex-wrap items-center gap-2 sm:flex-col sm:items-end">{rowControls}<ForecastViewToggle view={view} onChange={setView} /></div>
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold text-muted-foreground">Drops below £0:</span>
@@ -207,7 +207,7 @@ export default function CashflowMobile({ data, overrideAmounts = new Map(), time
           onClick={goPrev}
           disabled={activeIdx === 0}
           aria-label="Previous month"
-          className="h-10 w-10 flex items-center justify-center rounded-full bg-cloud hover:bg-aubergine hover:text-cloud disabled:opacity-30 disabled:hover:bg-cloud disabled:hover:text-foreground"
+          className="h-11 w-11 flex items-center justify-center rounded-full bg-cloud hover:bg-aubergine hover:text-cloud disabled:opacity-30 disabled:hover:bg-cloud disabled:hover:text-foreground"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
@@ -221,7 +221,7 @@ export default function CashflowMobile({ data, overrideAmounts = new Map(), time
           onClick={goNext}
           disabled={activeIdx === months.length - 1}
           aria-label="Next month"
-          className="h-10 w-10 flex items-center justify-center rounded-full bg-cloud hover:bg-aubergine hover:text-cloud disabled:opacity-30 disabled:hover:bg-cloud disabled:hover:text-foreground"
+          className="h-11 w-11 flex items-center justify-center rounded-full bg-cloud hover:bg-aubergine hover:text-cloud disabled:opacity-30 disabled:hover:bg-cloud disabled:hover:text-foreground"
         >
           <ChevR className="h-4 w-4" />
         </button>

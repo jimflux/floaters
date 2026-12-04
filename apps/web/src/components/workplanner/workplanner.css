@@ -1,0 +1,467 @@
+.workplanner input,
+.workplanner select {
+  font: inherit;
+}
+.workplanner button:focus-visible {
+  outline: 3px solid #e28344;
+}
+.workplanner header[hidden] {
+  display: none;
+}
+.workplanner .boardhead,
+.workplanner .toolbar,
+.workplanner .paging,
+.workplanner .composer header,
+.workplanner .verdict,
+.workplanner .summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.workplanner .boardhead {
+  padding: 13px 0 22px;
+}
+.workplanner .boardhead small,
+.workplanner .composer header small {
+  font: 600 11px monospace;
+  letter-spacing: 0.13em;
+}
+.workplanner .boardhead h1 {
+  font:
+    750 clamp(38px, 5vw, 70px)/1 Bricolage,
+    system-ui;
+  letter-spacing: -0.06em;
+  margin: 6px 0;
+}
+.workplanner button {
+  border: none;
+  background: transparent;
+  color: inherit;
+}
+.workplanner .primary {
+  background: #225444;
+  color: white;
+  text-decoration: none;
+  border-radius: 6px;
+  padding: 11px 18px;
+  font-weight: bold;
+}
+.workplanner .primary:disabled {
+  opacity: 0.4;
+}
+.workplanner .toolbar {
+  flex-wrap: wrap;
+  margin-bottom: 15px;
+}
+.workplanner .scales,
+.workplanner .paging {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.workplanner .scales {
+  flex-wrap: wrap;
+  border: 1px solid #bfc9bf;
+  padding: 3px;
+  border-radius: 6px;
+}
+.workplanner .scales button,
+.workplanner .paging button {
+  padding: 7px 10px;
+  text-decoration: none;
+}
+.workplanner .scales [aria-pressed="true"] {
+  background: #1e3c31;
+  color: white;
+  border-radius: 4px;
+}
+.workplanner .sheet {
+  overflow-x: auto;
+  border: 1px solid #bec8be;
+  border-radius: 8px;
+  background: #fff;
+}
+.workplanner .line {
+  display: grid;
+  gap: 2px;
+  min-width: min-content;
+  align-items: center;
+  border-bottom: 1px solid #e2e7df;
+  padding: 7px 8px;
+}
+.workplanner .axis,
+.workplanner .balance {
+  background: #edf0e8;
+  font-size: 11px;
+  text-align: center;
+}
+.workplanner .line > b {
+  text-align: left;
+}
+.workplanner .clientname {
+  padding: 6px;
+  background: white;
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+.workplanner .clientname img {
+  max-width: 95px;
+  height: 24px;
+  object-fit: contain;
+}
+.workplanner .clientname small,
+.workplanner .verdict small {
+  display: block;
+  color: #475b50;
+  font-size: 12px;
+  margin: 3px 0;
+}
+.workplanner .slot {
+  height: 35px;
+  position: relative;
+  background: #f1f3ed;
+  border-radius: 4px;
+  padding: 0;
+  text-decoration: none;
+  overflow: hidden;
+  min-width: 0;
+}
+.workplanner .slot.off {
+  background: #e1e4db;
+}
+.workplanner .slot i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 4px;
+}
+.workplanner .slot span {
+  position: relative;
+  font: 600 10px monospace;
+}
+.workplanner .previewrow {
+  background: #fff6ea;
+}
+.workplanner .striped,
+.workplanner .draftkey {
+  background-image: repeating-linear-gradient(
+    135deg,
+    #ffffff85 0 4px,
+    transparent 4px 8px
+  );
+}
+.workplanner .summary {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  font-size: 13px;
+  margin: 12px 0;
+}
+.workplanner .summary strong {
+  margin-left: auto;
+}
+.workplanner .bookkey,
+.workplanner .draftkey {
+  display: inline-block;
+  background-color: #ad96e6;
+  width: 12px;
+  height: 12px;
+  vertical-align: middle;
+  border-radius: 2px;
+}
+.workplanner .draftkey {
+  background-color: #ffae79;
+}
+.workplanner section.composer {
+  margin: 20px 0;
+  padding: 19px;
+  background: #fffcf6;
+  border: 1px solid #d2bca2;
+}
+.workplanner .composer header {
+  border: none;
+  padding: 0;
+}
+.workplanner .composer h2 {
+  font:
+    700 23px Bricolage,
+    system-ui;
+  margin: 4px 0 12px;
+}
+.workplanner .fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px;
+}
+.workplanner .empty {
+  width: 100%;
+  border: 1px dashed #7b9986;
+  border-radius: 6px;
+  padding: 14px;
+  color: #315944;
+  text-decoration: none;
+  background: #edf4e9;
+}
+.workplanner .detail {
+  margin: 15px 0;
+  background: white;
+  padding: 12px;
+  border: 1px solid #d1d8cf;
+  border-radius: 8px;
+}
+.workplanner .daynote {
+  padding: 8px;
+  background: #fff;
+}
+.workplanner table {
+  border-collapse: collapse;
+}
+@media (max-width: 680px) {
+  .workplanner .scales button {
+    padding: 6px;
+  }
+  .workplanner .verdict {
+    align-items: start;
+  }
+  .workplanner .paging {
+    margin-left: auto;
+  }
+  .workplanner .line {
+    min-width: max-content;
+  }
+}
+.workplanner .blockeditor {
+  width: min(420px, 94vw);
+  max-height: 92dvh;
+  overflow: auto;
+  padding: 22px;
+  border: 1px solid #adbaac;
+  border-radius: 14px;
+  color: #19372d;
+  background: #fcfcf6;
+  box-shadow: 0 20px 90px #15342b38;
+  font-family: inherit;
+}
+.workplanner .blockeditor::backdrop {
+  background: #15342b55;
+}
+.workplanner .blockeditor header,
+.workplanner .blockeditor footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: none;
+  color: inherit;
+  padding: 0;
+  border: 0;
+}
+.workplanner .blockeditor h2 {
+  font:
+    700 28px Bricolage,
+    system-ui;
+  letter-spacing: -0.04em;
+  margin: 2px 0;
+}
+.workplanner .blockeditor header small {
+  font-weight: 700;
+  color: #546d5e;
+}
+.workplanner .blockeditor header button {
+  font-size: 24px;
+  text-decoration: none;
+}
+.workplanner .blockeditor label {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0;
+  font-weight: 600;
+}
+.workplanner .movefields,
+.workplanner .distribution {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 12px;
+}
+.workplanner .blockeditor input,
+.workplanner .blockeditor select {
+  width: 100%;
+  min-width: 0;
+}
+.workplanner .portion {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.workplanner .portion button {
+  background: #e8ede4;
+  font-size: 12px;
+  border-radius: 4px;
+  padding: 4px 8px;
+  text-decoration: none;
+}
+.workplanner .distribution {
+  margin: 18px 0 0;
+  grid-template-columns: 1fr 1fr;
+}
+.workplanner .distribution div {
+  background: #e8e3f4;
+  border-radius: 6px;
+  padding: 12px;
+}
+.workplanner .distribution span {
+  display: block;
+  font:
+    700 20px Bricolage,
+    system-ui;
+}
+.workplanner .distribution b,
+.workplanner .timelinehint,
+.workplanner .blockcaption,
+.workplanner .blockeditor p {
+  font-size: 13px;
+}
+.workplanner .blockeditor footer {
+  margin-top: 20px;
+}
+.workplanner .timelinehint {
+  color: #53675b;
+}
+.workplanner .clientname .jobnames {
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.workplanner .slot[draggable="true"] {
+  cursor: grab;
+}
+.workplanner .slot[draggable="true"]:hover {
+  outline: 2px solid #385c49;
+  outline-offset: -2px;
+}
+.workplanner .clientmonth {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0 0 20px;
+}
+.workplanner .clientmonth > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 0;
+  padding: 0 0 10px;
+}
+.workplanner .clientmonth h2 {
+  margin: 0;
+  font:
+    700 19px Bricolage,
+    system-ui;
+}
+.workplanner .clientmonth input[type="month"] {
+  width: auto;
+  font-size: 13px;
+}
+.workplanner .clientcards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: 8px;
+}
+.workplanner .clientcard {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  border: 1px solid #c4cec2;
+  border-radius: 8px;
+  background: #fbfcf7;
+  padding: 13px 14px;
+  text-decoration: none;
+}
+.workplanner .clientcard:hover {
+  border-color: #41624b;
+}
+.workplanner .clientcard > img {
+  height: 24px;
+  max-width: 120px;
+  object-fit: contain;
+}
+.workplanner .clientcard > strong {
+  font:
+    700 27px Bricolage,
+    system-ui;
+  margin-top: 4px;
+}
+.workplanner .clientcard em {
+  font-size: 18px;
+  font-style: normal;
+}
+.workplanner .clientcard small,
+.workplanner .clientcard > span:not(.clientmark) {
+  font:
+    500 12px Figtree,
+    system-ui;
+  color: #44594c;
+}
+.workplanner .clientcard meter {
+  width: 100%;
+  height: 8px;
+  accent-color: #407451;
+}
+.workplanner .clientmark {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  overflow-wrap: anywhere;
+}
+.workplanner .clientmark img,
+.workplanner .clientmark i {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+.workplanner .clientmark i {
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  background: #e6decf;
+  color: #543d2d;
+  font: 700 12px Bricolage;
+}
+.workplanner .clientname img {
+  max-width: 100%;
+}
+.workplanner .placement {
+  display: inline-flex;
+  margin: 2px 0 14px;
+}
+.workplanner .datechoices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-height: 175px;
+  overflow: auto;
+  margin: 12px 0;
+}
+.workplanner .datechoices button {
+  border: 1px solid #bdc7b9;
+  text-decoration: none;
+  text-align: left;
+  padding: 7px 9px;
+  border-radius: 5px;
+}
+.workplanner .datechoices [aria-pressed="true"] {
+  border-color: #89602f;
+  background: #ffe7c9;
+}
+.workplanner .datechoices small {
+  display: block;
+  font-size: 11px;
+  margin-top: 3px;
+}
+.workplanner .balance .overcapacity {
+  color: #8f332a;
+  background: #f5d9cd;
+  border-radius: 3px;
+}

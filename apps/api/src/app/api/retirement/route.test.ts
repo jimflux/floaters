@@ -18,7 +18,7 @@ vi.mock('@/lib/supabase', () => ({ supabase: { from: (table: string) => {
     if (state.failure === 'error') return { data: null, error: { message: 'private-db-detail' } };
     const rows = table === 'scenarios' ? state.rows : table === 'scenario_items' ? state.items : [];
     const filtered = rows.filter(row => Object.entries(call.filters).every(([key, value]) => {
-      if (key.startsWith('neq:')) return row[key.slice(4)] !== value;
+      if (key.startsWith('neq:')) return !(value as unknown[]).includes(row[key.slice(4)]);
       if (key.startsWith('in:')) return (value as unknown[]).includes(row[key.slice(3)]);
       if (key === 'scenarios.connection_id') return state.rows.some(parent => parent.id === row.scenario_id && parent.connection_id === value);
       return row[key] === value;
@@ -42,7 +42,7 @@ vi.mock('@/lib/supabase', () => ({ supabase: { from: (table: string) => {
   const builder = {
     select: () => builder,
     eq: (key: string, value: unknown) => { call.filters[key] = value; return builder; },
-    neq: (key: string, value: unknown) => { call.filters[`neq:${key}`] = value; return builder; },
+    neq: (key: string, value: unknown) => { const name=`neq:${key}`; call.filters[name]=[...((call.filters[name] as unknown[])||[]),value]; return builder; },
     in: (key: string, value: unknown) => { call.filters[`in:${key}`] = value; return builder; },
     order: () => builder, or: () => builder,
     upsert: (payload: unknown) => { call.operation = 'upsert'; call.payload = payload; return builder; },

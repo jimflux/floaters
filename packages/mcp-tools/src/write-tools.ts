@@ -4,6 +4,7 @@ import type { ApiGet, ApiWrite } from './client';
 import { ok, fail } from './result';
 
 export const WRITE_TOOL_NAMES = [
+  "save_resource_plan",
   'create_income_projection', 'update_income_projection', 'delete_income_projection',
   'set_cost_override', 'remove_cost_override', 'update_invoice_forecast',
   'set_cost_account_hidden', 'save_cost_forecast_rule', 'remove_cost_forecast_rule',

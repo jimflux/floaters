@@ -8,6 +8,10 @@ import {
   type Plan,
 } from "@/lib/resources";
 import "./resources.css";
+import Studio from "@/components/workplanner/Studio";
+import SharedPlan from "@/components/workplanner/SharedPlan";
+import CalendarWork from "@/components/workplanner/CalendarWork";
+import "@/components/workplanner/workplanner.css";
 import BurnBarConnection from "@/components/BurnBarConnection";
 import PlanningCalendar from "@/components/PlanningCalendar";
 
@@ -103,7 +107,9 @@ export default function Resources() {
         <a href="/">Floaters</a>
         <span>/</span>Resource planner
       </header>
-      <h1>Resource planner</h1>
+      <div className="workplanner"><Studio plan={plan} setPlan={setPlan} /></div>
+      <SharedPlan plan={plan} setPlan={setPlan}/>
+      <CalendarWork plan={plan} setPlan={setPlan} from={today} to={horizon || (Number(today.slice(0,4))+1)+"-12-31"}/>
       <PlanningCalendar
         setPlan={setPlan}
         plan={plan}
