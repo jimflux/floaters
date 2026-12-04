@@ -62,6 +62,7 @@ export default function SharedPlan({
       return null;
     }
   });
+  const [expanded,setExpanded]=useState(Boolean(incoming));
   function addIncoming() {
     setPlan((p) => {
       const existing = new Set(p.bookings.map((b) => b.id));
@@ -128,7 +129,7 @@ export default function SharedPlan({
     }
   }
   return (
-    <details className="detail" open={incoming ? true : undefined}>
+    <details className="detail" open={expanded} onToggle={event=>setExpanded(event.currentTarget.open)}>
       <summary>Shared plan &amp; MCP</summary>
       <a href="/connect-flux-apps">Connect Floaters to Flux Apps MCP</a>
       <p>
