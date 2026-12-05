@@ -472,3 +472,40 @@
 .workplanner .timeofflane .holiday {min-width: 0; padding: 4px 2px; border-radius: 4px; background: repeating-linear-gradient(135deg,#ede7d7,#ede7d7 5px,#f7f3e8 5px,#f7f3e8 10px); color: #463e2e; align-self: stretch; display: grid; align-content: center; text-align: center; font-size: 12px;}
 .workplanner .holiday span {overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
 .workplanner .holiday small {color: #76331d;}
+
+.workplanner .month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: auto;
+  grid-auto-rows: minmax(92px, 1fr);
+  gap: 1px;
+  overflow: hidden;
+  background: #d6dfd8;
+  border: 1px solid #c6d2c8;
+  border-radius: 8px;
+}
+.month-weekday, .month-number, .month-padding {font-variant-numeric: tabular-nums;}
+.month-weekday {text-align: center; background: #eef2ec; padding: 6px 0; font-size: 12px; font-weight: 650;}
+.workplanner .month-cell, .month-padding {
+  min-width: 0; min-height: 92px; padding: 4px; background: #fff;
+  display: flex; flex-direction: column; gap: 2px; align-items: stretch;
+  justify-content: flex-start; text-align: left; text-decoration: none; border: 0; border-radius: 0;
+}
+.workplanner .month-cell[data-off="true"], .month-padding {background: #f4f6f2;}
+.month-padding {color: #6c7972; font-size: 12px; align-items: center;}
+.month-number {align-self: center; min-width: 21px; text-align: center; line-height: 21px; font-size: 13px; font-weight: 600;}
+.month-cell[aria-current="date"] .month-number {background: #205442; color: white; border-radius: 50%;}
+.workplanner .month-cell:focus-visible {outline-offset: -3px;}
+.month-chip {border-radius: 3px; color: #1d3028; padding: 1px 4px; font-size: 12px; font-weight: 650; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.month-chip.proposed {background-image: repeating-linear-gradient(135deg,transparent 0 4px,#fff6 4px 7px);}
+.month-more {font-size: 11px; color: #4c5d52; font-weight: 650;}
+.month-detail-line {display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #e4e9e3;}
+.month-detail-line button {margin-left: auto;}
+.month-swatch {width: 12px; height: 12px; border-radius: 3px; flex: none;}
+@media (max-width: 680px) {
+  .workplanner .month-grid {grid-auto-rows: minmax(66px, 1fr);}
+  .workplanner .month-cell, .month-padding {min-height: 0; padding: 2px 1px;}
+  .month-chip {font-size: 10px; padding-inline: 2px;}
+  .month-weekday {font-size: 11px;}
+}
+.month-job {display: block; color: #475b50; font-size: 12px;}

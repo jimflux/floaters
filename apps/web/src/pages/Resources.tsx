@@ -8,6 +8,7 @@ import {
   type Plan,
 } from "@/lib/resources";
 import "./resources.css";
+import { defaultHorizon } from "@/components/workplanner/dates";
 import Studio from "@/components/workplanner/Studio";
 import SharedPlan from "@/components/workplanner/SharedPlan";
 import CalendarWork from "@/components/workplanner/CalendarWork";
@@ -56,7 +57,11 @@ function validRange(a: string, b: string) {
 }
 export default function Resources() {
   const [plan, setPlan] = useState(loadPlan);
-  const [anchor, setAnchor] = useState(today);
+  const [anchor, setAnchor] = useState(() => {
+    const month = new URLSearchParams(window.location.search).get("month");
+    const first = month + "-01";
+    return month && validDay(first) && month >= today.slice(0, 7) && first <= defaultHorizon ? first : today;
+  });
   const [start, setStart] = useState(nextDay(today));
   const [end, setEnd] = useState(nextDay(today, 28));
   const [hours, setHours] = useState("20");

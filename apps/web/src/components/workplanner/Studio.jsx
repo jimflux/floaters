@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import { forecast, nextDay } from "../../lib/resources";
+import { forecast, nextDay, weekKey } from "../../lib/resources";
 import { today, defaultHorizon } from "./dates";
 import { ClientMonth, ClientMark, websiteHost } from "./Clients";
+import MonthGrid from "./MonthGrid";
 import BlockEditor from "./BlockEditor";
 import { identity } from "./allocations";
 import logos from "./logos.json";
@@ -46,7 +47,7 @@ function makeDraft(from, endOf, client) {
   };
 }
 export default function Studio({ plan, setPlan, anchor, setAnchor: A }) {
-  const [scale, S] = useState(()=>window.matchMedia('(max-width: 680px)').matches?0:1),
+  const [scale, S] = useState(1),
     [draft, D] = useState(null),
     [inspect, I] = useState(""),
     [message, M] = useState("");
@@ -250,9 +251,19 @@ export default function Studio({ plan, setPlan, anchor, setAnchor: A }) {
       D({ ...draft, from: d, to: d > draft.to ? d : draft.to });
     }
   }
-  const bookedRows = rows.filter((r) =>
-    active.some((d) => r.dailyHours[d.date] > 0.001),
-  );
+  const displayedDays = scale === 1 ? days : active;
+  const displayRows = scale === 1 ? rows.map(row => {
+    const booking = bookings.get(row.id);
+    if (!booking?.schedule || first >= today) return row;
+    const dailyHours = {...row.dailyHours};
+    for (const {date} of days) {
+      if (date >= today || dailyHours[date] !== undefined) continue;
+      const edited = plan.allocations?.[row.id + "|" + weekKey(date)];
+      dailyHours[date] = edited ? edited.pins[date] || 0 : booking.schedule[date] || 0;
+    }
+    return {...row, dailyHours};
+  }) : rows;
+  const bookedRows = displayRows.filter(row => displayedDays.some(d => row.dailyHours[d.date] > 0.001));
   const lanes = new Map();
   for (const r of bookedRows) {
     const { client, job } = identity(bookings.get(r.id), r.name);
@@ -265,7 +276,7 @@ export default function Studio({ plan, setPlan, anchor, setAnchor: A }) {
     };
     lane.entries.push(r);
     if (job) lane.jobs.add(job);
-    for (const d of active)
+    for (const d of displayedDays)
       lane.hours[d.date] =
         (lane.hours[d.date] || 0) + (r.dailyHours[d.date] || 0);
     lanes.set(key, lane);
@@ -377,15 +388,6 @@ export default function Studio({ plan, setPlan, anchor, setAnchor: A }) {
           ＋ Add work
         </button>
       </div>
-      <ClientMonth
-        min={today.slice(0, 7)}
-        max={endOf.slice(0, 7)}
-        month={anchor.slice(0, 7)}
-        onMonth={(m) => A(m + "-01")}
-        plan={plan}
-        setPlan={setPlan}
-        clients={clients}
-      />
       <div className="toolbar">
         <div className="scales">
           {scales.map((s, i) => (
@@ -412,6 +414,10 @@ export default function Studio({ plan, setPlan, anchor, setAnchor: A }) {
           </button>
         </div>
       </div>
+      {scale === 1 ? <MonthGrid key={first} days={days} lanes={lanes}
+        colorFor={name => palette[logoClients.indexOf(name)] || palette[3]} endOf={endOf}
+        draft={draft} draftClient={draftClient} preview={preview} select={select} edit={edit}
+        add={date => D(emptyDraft(date))} sheetRef={sheetRef} /> :
       <div className="sheet" ref={sheetRef} style={{"--timeline-columns":groups.length}} role="region" aria-label="Work timeline by client and date" tabIndex={0}>
         <div className="axis line" style={{ gridTemplateColumns: tpl }}>
           <b>Client / hours</b>
@@ -506,7 +512,7 @@ export default function Studio({ plan, setPlan, anchor, setAnchor: A }) {
             );
           })}
         </div>
-      </div>
+      </div>}
       <div className="summary">
         <span>
           <i className="bookkey" /> {fmt(booked)}h booked
@@ -519,7 +525,7 @@ export default function Studio({ plan, setPlan, anchor, setAnchor: A }) {
         )}
         <strong>{fmt(capacity - sum(active, usedAfter))}h remaining</strong>
       </div>
-      {inspect && !draft && byDate.has(inspect) && (
+      {scale !== 1 && inspect && !draft && byDate.has(inspect) && (
         <div className="daynote">
           <b>{short(inspect)}</b>{" "}
           {bookedRows
@@ -531,6 +537,15 @@ export default function Studio({ plan, setPlan, anchor, setAnchor: A }) {
           </button>
         </div>
       )}
+      <ClientMonth
+        min={today.slice(0, 7)}
+        max={endOf.slice(0, 7)}
+        month={anchor.slice(0, 7)}
+        onMonth={(m) => A(m + "-01")}
+        plan={plan}
+        setPlan={setPlan}
+        clients={clients}
+      />
       {draft ? (
         <section className="composer" ref={composerRef}>
           <header>
