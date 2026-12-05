@@ -38,6 +38,7 @@ export interface Booking {
   parallelHours?: Record<string, number>;
 }
 export interface Plan {
+  clientProfiles?: Record<string, { website?: string; monthlyHours?: number | null }>;
   allocations?: Record<string, { hours: number; pins: Record<string, number> }>;
   weekdays?: number[];
   daily: number;

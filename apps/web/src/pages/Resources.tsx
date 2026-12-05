@@ -56,6 +56,7 @@ function validRange(a: string, b: string) {
 }
 export default function Resources() {
   const [plan, setPlan] = useState(loadPlan);
+  const [anchor, setAnchor] = useState(today);
   const [start, setStart] = useState(nextDay(today));
   const [end, setEnd] = useState(nextDay(today, 28));
   const [hours, setHours] = useState("20");
@@ -108,8 +109,8 @@ export default function Resources() {
         <span>/</span>Resource planner
       </header>
       <BurnBarConnection plan={plan} setPlan={setPlan} />
-      <div className="workplanner"><Studio plan={plan} setPlan={setPlan} /></div>
-      <SharedPlan plan={plan} setPlan={setPlan}/>
+      <SharedPlan plan={plan} setPlan={setPlan} onShowDate={date => setAnchor(date < today ? today : date)} />
+      <div className="workplanner"><Studio plan={plan} setPlan={setPlan} anchor={anchor} setAnchor={setAnchor} /></div>
       <CalendarWork plan={plan} setPlan={setPlan} from={today} to={horizon || (Number(today.slice(0,4))+1)+"-12-31"}/>
       <PlanningCalendar
         setPlan={setPlan}

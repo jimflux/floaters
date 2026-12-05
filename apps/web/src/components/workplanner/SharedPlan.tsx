@@ -5,23 +5,55 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
+import { inflateSync } from "fflate";
 import { resourceBooking } from "@floaters/mcp-tools/resources";
 import type { Plan } from "../../lib/resources";
 
 const localRevision = "floaters.shared-resource-revision";
 const endpoint = "/api/resources/plan";
+function readIncomingBookings() {
+    let hash='';
+    try {hash=sessionStorage.getItem('floaters.incomingBookings')||'';} catch{return null;}
+    if (!hash.startsWith("#resource-bookings=") || hash.length > 60000)
+      return null;
+    try {
+      const payload = hash.slice(19);
+      let json: string;
+      if (payload.startsWith("deflate.")) {
+        const bytes = Uint8Array.from(atob(payload.slice(8).replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+        const decoded = inflateSync(bytes, {out: new Uint8Array(60001)});
+        if (decoded.length > 60000) return null;
+        json = new TextDecoder("utf-8", {fatal: true}).decode(decoded);
+      } else {
+        json = decodeURIComponent(payload);
+      }
+      const result = resourceBooking
+        .array()
+        .max(300)
+        .safeParse(JSON.parse(json));
+      return result.success && result.data.length ? result.data : null;
+    } catch {
+      return null;
+    }
+  }
+
 export default function SharedPlan({
   plan,
   setPlan,
+  onShowDate,
 }: {
   plan: Plan;
+  onShowDate: (date: string) => void;
   setPlan: Dispatch<SetStateAction<Plan>>;
 }) {
   const [busy, B] = useState(false),
     [message, M] = useState(""),
     [available, A] = useState(false);
   const revision = useRef<string | null>(null);
+  const latestPlan = useRef(plan);
+  latestPlan.current = plan;
   const [ready, R] = useState(false);
+  const [checking, setChecking] = useState(true);
   useEffect(() => {
     try {
       revision.current = localStorage.getItem(localRevision);
@@ -38,42 +70,66 @@ export default function SharedPlan({
         if (controller.signal.aborted) return;
         A(!!data.revision);
         R(true);
-        if (data.revision !== revision.current && data.plan)
-          M("A shared plan is available to load.");
+        const local = latestPlan.current;
+        const fresh = !revision.current && !local.bookings.length && !local.weekdays &&
+          !Object.keys(local.allocations ?? {}).length && !Object.keys(local.clientProfiles ?? {}).length &&
+          (local.daily === 6 || local.daily === local.snapshot?.capacity);
+        if (fresh && data.plan && data.revision) {
+          setPlan(p => ({ ...data.plan, snapshot: p.snapshot }));
+          revision.current = data.revision;
+          try { localStorage.setItem(localRevision, data.revision); } catch {}
+          M("Shared plan loaded.");
+        } else if (data.revision !== revision.current && data.plan) {
+          M("A newer shared plan is available to load.");
+        }
       })
       .catch(() => {
         if (!controller.signal.aborted)
           M("Shared plan unavailable. Your edits are saved on this device.");
-      });
+      }).finally(() => { if (!controller.signal.aborted) setChecking(false); });
     return () => controller.abort();
   }, []);
-  const [incoming, I] = useState(() => {
-    let hash='';
-    try {hash=sessionStorage.getItem('floaters.incomingBookings')||'';} catch{return null;}
-    if (!hash.startsWith("#resource-bookings=") || hash.length > 60000)
-      return null;
-    try {
-      const result = resourceBooking
-        .array()
-        .max(300)
-        .safeParse(JSON.parse(decodeURIComponent(hash.slice(19))));
-      return result.success ? result.data : null;
-    } catch {
-      return null;
-    }
-  });
+  const [incoming, I] = useState(readIncomingBookings);
   const [expanded,setExpanded]=useState(Boolean(incoming));
+  const [useIncomingDates, setUseIncomingDates] = useState(false);
+  useEffect(() => {
+    function receive() {
+      const bookings = readIncomingBookings();
+      I(bookings);
+      setUseIncomingDates(false);
+      if (bookings) setExpanded(true);
+    }
+    window.addEventListener("floaters:incoming-bookings", receive);
+    return () => window.removeEventListener("floaters:incoming-bookings", receive);
+  }, []);
+  const changed = new Set(incoming?.filter(b => {
+    const prior = plan.bookings.find(item => item.id === b.id);
+    if (!prior || !b.schedule) return false;
+    return prior.start !== b.start || prior.end !== b.end || prior.hours !== b.hours ||
+      Object.keys(prior.schedule ?? {}).length !== Object.keys(b.schedule).length ||
+      Object.entries(b.schedule).some(([date, hours]) => prior.schedule?.[date] !== hours);
+  }).map(b => b.id));
   function addIncoming() {
     setPlan((p) => {
-      const existing = new Set(p.bookings.map((b) => b.id));
+      const retained = p.bookings.filter(b => !(useIncomingDates && changed.has(b.id)));
+      const existing = new Set(retained.map(b => b.id));
       return {
         ...p,
+        ...(useIncomingDates && p.allocations ? {
+          allocations: Object.fromEntries(Object.entries(p.allocations).filter(([key]) =>
+            ![...changed].some(id => key.startsWith("local:" + id + "|")))),
+        } : {}),
         bookings: [
-          ...p.bookings,
+          ...retained,
           ...incoming.filter((b) => !existing.has(b.id) && existing.add(b.id)),
         ],
       };
     });
+    const first = incoming.flatMap(b => {
+      const dates = Object.keys(b.schedule ?? {});
+      return dates.length ? dates : [b.start];
+    }).sort()[0];
+    if (first) onShowDate(first);
     history.replaceState(null, "", "#resources");
     try{sessionStorage.removeItem("floaters.incomingBookings")}catch{}
     I(null);
@@ -136,9 +192,14 @@ export default function SharedPlan({
         Save these bookings for your other devices and the Flux Apps connector.
         Loading replaces the bookings on this device.
       </p>
+      {changed.size > 0 && (
+        <label><input type="checkbox" checked={useIncomingDates} onChange={e => setUseIncomingDates(e.target.checked)} />
+          Use the dates in this link for {changed.size} existing {changed.size === 1 ? "booking" : "bookings"}
+        </label>
+      )}
       {incoming && (
-        <button className="rp-add" onClick={addIncoming}>
-          Add {incoming.length} prototype bookings to this device
+        <button className="rp-add" disabled={checking || busy} onClick={addIncoming}>
+          Show {incoming.length} {new Set(incoming.map(b => b.client)).size === 1 && incoming[0].client ? incoming[0].client + " " : ""}{incoming.length === 1 ? "booking" : "bookings"} on timeline
         </button>
       )}
       <div className="rp-actions">

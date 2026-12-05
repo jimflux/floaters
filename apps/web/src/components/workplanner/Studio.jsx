@@ -45,9 +45,8 @@ function makeDraft(from, endOf, client) {
     parallel: 0,
   };
 }
-export default function Studio({ plan, setPlan }) {
+export default function Studio({ plan, setPlan, anchor, setAnchor: A }) {
   const [scale, S] = useState(()=>window.matchMedia('(max-width: 680px)').matches?0:1),
-    [anchor, A] = useState(today),
     [draft, D] = useState(null),
     [inspect, I] = useState(""),
     [message, M] = useState("");
