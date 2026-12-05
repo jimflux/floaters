@@ -9,6 +9,23 @@ import {
 import { parseSnapshot, type Plan, type Booking } from "@/lib/resources";
 
 const endpoint = "https://burn.flux.am/api/resources";
+async function readHolidays() {
+  async function read(url: string, options: RequestInit) {
+    const res = await fetch(url, { ...options, cache: "no-store" });
+    if (!res.ok) throw new Error(res.status === 401
+      ? "Sign in to BurnBar to refresh holidays."
+      : "BurnBar holidays could not be refreshed.");
+    const snapshot = parseSnapshot(await res.json());
+    if (!Array.isArray(snapshot.timeOff) || snapshot.revision === undefined)
+      throw new Error("BurnBar did not return its holiday calendar.");
+    return snapshot;
+  }
+  try {
+    return await read("/api/resources/capacity", { headers: { "X-Floaters-Client": "web" } });
+  } catch {
+    return read(endpoint, { credentials: "include" });
+  }
+}
 export default function BurnBarConnection({
   plan,
   setPlan,
@@ -23,19 +40,7 @@ export default function BurnBarConnection({
   const refresh = useCallback(async () => {
     const n = ++latest.current;
     try {
-      const res = await fetch(endpoint, {
-        credentials: "include",
-        cache: "no-store",
-      });
-      if (!res.ok)
-        throw new Error(
-          res.status === 401
-            ? "Sign in to BurnBar, then refresh."
-            : "BurnBar could not load your forecast.",
-        );
-      const snapshot = parseSnapshot(await res.json());
-      if (!Array.isArray(snapshot.timeOff) || snapshot.revision === undefined)
-        throw new Error("Update BurnBar to connect this planner.");
+      const snapshot = await readHolidays();
       if (n !== latest.current) return;
       setPlan((p) => ({
         ...p,
@@ -52,7 +57,8 @@ export default function BurnBarConnection({
         ),
       }));
       setOnline(true);
-      setStatus("Connected to BurnBar");
+      const count = snapshot.timeOff.filter(t => t.start >= snapshot.asOf || t.end >= snapshot.asOf).length;
+      setStatus(count ? `BurnBar · ${count} upcoming time-off ${count === 1 ? "period" : "periods"}` : "BurnBar · No upcoming time off");
     } catch (e) {
       if (n !== latest.current) return;
       setOnline(false);
@@ -118,6 +124,7 @@ export default function BurnBarConnection({
           "BurnBar changed. Review the updated plan before syncing again.",
         );
       }
+      if (res.status === 401) throw new Error("Sign in to BurnBar before changing time off.");
       if (!res.ok)
         throw new Error(
           "BurnBar did not accept the change. Refresh before trying again.",
@@ -130,10 +137,10 @@ export default function BurnBarConnection({
     }
   }
   return (
-    <div className="rp-connection">
-      <h3>BurnBar</h3>
-      <p role="status">{status}</p>
-      {!online && (
+    <details className="rp-connection rp-holidays">
+      <summary>Holidays <span role="status">{status}</span></summary>
+      {!online && plan.snapshot && <p>Showing the last saved BurnBar schedule.</p>}
+      {(!online || status.startsWith("Sign in")) && (
         <a href="https://burn.flux.am/" target="_blank" rel="noreferrer">
           Open BurnBar to sign in
         </a>
@@ -152,7 +159,7 @@ export default function BurnBarConnection({
           </div>
         ))}
       {plan.snapshot?.timeOff
-        ?.filter((t) => t.end >= plan.snapshot.asOf)
+        ?.filter((t) => t.start >= plan.snapshot.asOf || t.end >= plan.snapshot.asOf)
         .map((t) => (
           <div key={t.id} className="rp-item">
             <div>
@@ -171,6 +178,6 @@ export default function BurnBarConnection({
             </button>
           </div>
         ))}
-    </div>
+    </details>
   );
 }

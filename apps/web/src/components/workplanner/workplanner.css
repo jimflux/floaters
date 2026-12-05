@@ -465,3 +465,10 @@
   background: #f5d9cd;
   border-radius: 3px;
 }
+
+.resources .rp-holidays {margin: 1rem 0; padding: .75rem 1rem; border: 1px solid #c0c9bd; border-radius: .5rem;}
+.rp-holidays summary {cursor: pointer; font-weight: 700;}
+.rp-holidays summary span {display: inline-block; margin-left: .65rem; font-weight: 400;}
+.workplanner .timeofflane .holiday {min-width: 0; padding: 4px 2px; border-radius: 4px; background: repeating-linear-gradient(135deg,#ede7d7,#ede7d7 5px,#f7f3e8 5px,#f7f3e8 10px); color: #463e2e; align-self: stretch; display: grid; align-content: center; text-align: center; font-size: 12px;}
+.workplanner .holiday span {overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+.workplanner .holiday small {color: #76331d;}

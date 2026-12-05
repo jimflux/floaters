@@ -420,6 +420,22 @@ export default function Studio({ plan, setPlan }) {
             <span key={g.key}>{axis(g)}</span>
           ))}
         </div>
+        {active.some(d => d.timeOff.length > 0) && (
+          <div className="line timeofflane" style={{ gridTemplateColumns: tpl }}>
+            <div className="clientname"><b>Time off</b></div>
+            {groups.map(g => {
+              const off = g.dates.map(date => byDate.get(date)).filter(d => d?.timeOff.length);
+              if (!off.length) return <span key={g.key} />;
+              const names = [...new Set(off.flatMap(d => d.timeOff))].join(", ");
+              const clashes = sum(off, d => d.booked);
+              const label = off.length === 1 ? names : off.length + " days off";
+              const detail = off.map(d => short(d.date) + " · " + d.timeOff.join(", ")).join("; ");
+              return <span className="holiday" key={g.key} title={detail} aria-label={detail + (clashes ? " · " + fmt(clashes) + "h booked" : "")}>
+                <span>{label}</span>{clashes > 0 && <small>{fmt(clashes)}h booked</small>}
+              </span>;
+            })}
+          </div>
+        )}
         {[...lanes.values()].map((lane) => (
           <div
             className="line clientlane"
@@ -670,6 +686,7 @@ export default function Studio({ plan, setPlan }) {
                       })}
                     </b>
                     <small>
+                      {d.timeOff.length > 0 && <>{d.timeOff.join(", ")} · </>}
                       {isOver > 0
                         ? fmt(isOver) + "h over"
                         : d.capacity

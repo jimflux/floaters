@@ -107,6 +107,7 @@ export default function Resources() {
         <a href="/">Floaters</a>
         <span>/</span>Resource planner
       </header>
+      <BurnBarConnection plan={plan} setPlan={setPlan} />
       <div className="workplanner"><Studio plan={plan} setPlan={setPlan} /></div>
       <SharedPlan plan={plan} setPlan={setPlan}/>
       <CalendarWork plan={plan} setPlan={setPlan} from={today} to={horizon || (Number(today.slice(0,4))+1)+"-12-31"}/>
@@ -296,7 +297,6 @@ export default function Resources() {
                 estimate.
               </p>
             )}
-            <BurnBarConnection plan={plan} setPlan={setPlan} />
           </section>
           <section>
             <h2>Work and time off</h2>

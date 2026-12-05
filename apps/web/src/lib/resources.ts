@@ -65,6 +65,10 @@ export function parseSnapshot(value: Snapshot): Snapshot {
         value.capacity > 0 &&
         value.capacity <= 24)
     ) ||
+    (value.timeOff !== undefined &&
+      (!Array.isArray(value.timeOff) ||
+        !value.timeOff.every(t => t && typeof t.id === "string" &&
+          validDay(t.start) && validDay(t.end) && (t.note == null || typeof t.note === "string")))) ||
     !Number.isInteger(value.unpaced) ||
     value.unpaced < 0 ||
     !Array.isArray(value.days) ||
@@ -103,13 +107,21 @@ export function forecast(
         b.end.slice(0, 7) >= from.slice(0, 7)) ||
         editedRows.has("local:" + b.id)),
   );
-  const leave = plan.bookings.filter((b) => b.kind === "leave");
+  const leave = [
+    ...plan.bookings.filter(b => b.kind === "leave"),
+    ...(plan.snapshot?.timeOff ?? []).map(t => ({
+      name: t.note || "BurnBar time off",
+      start: t.start <= t.end ? t.start : t.end,
+      end: t.start <= t.end ? t.end : t.start,
+    })),
+  ];
+  const timeOff = (date: string) => leave.filter(t => t.start <= date && date <= t.end);
   function available(date: string) {
     const weekday = new Date(date).getUTCDay();
     const working =
       imported.get(date)?.working ??
       (plan.weekdays ?? [1, 2, 3, 4, 5]).includes(weekday);
-    return working && !leave.some((b) => b.start <= date && date <= b.end);
+    return working && !timeOff(date).length;
   }
   type Client = {
     id: string;
@@ -289,6 +301,7 @@ export function forecast(
       capacity,
       booked: clockHours,
       simultaneous,
+      timeOff: [...new Set(timeOff(d).map(t => t.name))],
       free: Math.max(0, capacity - clockHours),
       parallel: Math.min(capacity, booked, overlap),
       excess: Math.max(0, clockHours - capacity),

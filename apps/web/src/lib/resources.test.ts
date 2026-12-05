@@ -97,3 +97,23 @@ test("named weekly work replaces the BurnBar pace and dated work consumes the we
   ];
   expect(forecast(p, "2027-01-04", "2027-01-08", 0).days[0].excess).toBe(6);
 });
+
+test("BurnBar time off blocks flexible work and exposes fixed bookings that clash", () => {
+  const input: Plan = {
+    daily: 6,
+    snapshot: {
+      format: "burnbar-capacity-v1", asOf: "2027-01-28", unpaced: 0, capacity: 6,
+      days: [{date: "2027-01-28", working: true, booked: 0}],
+      timeOff: [{id: "leave", start: "2027-01-29", end: "2027-02-01", note: "Long weekend"}],
+    },
+    bookings: [
+      {id: "ikea", name: "IKEA", kind: "work", fixed: true, hours: 2,
+        start: "2027-01-29", end: "2027-01-29", schedule: {"2027-01-29": 2}},
+      {id: "work", name: "Flexible", kind: "work", hours: 4, start: "2027-02-01", end: "2027-02-02"},
+    ],
+  };
+  const days = forecast(input, "2027-01-29", "2027-02-02", 2).days;
+  expect(days.slice(0,4).every(d => d.capacity === 0 && d.free === 0 && d.timeOff.includes("Long weekend"))).toBe(true);
+  expect(days[0]).toMatchObject({booked: 2, excess: 2, parallel: 0});
+  expect(days[4]).toMatchObject({booked: 4, free: 2, timeOff: []});
+});
